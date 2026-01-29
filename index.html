@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ResourceRadar</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="search.js"></script>
+    <meta name="description" content="现代化的页面资源分析工具，提供美观的界面和强大的功能">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 资源展示区域 -->
+    <div id="resourcesContainer">
+        <!-- 页面标题 -->
+        <header class="page-header">
+            <h1 class="page-title">
+                <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                页面资源分析器 
+            </h1>
+        </header>
+
+        <div class="status-container">
+            <div class="status-content">
+                <svg class="status-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span class="status-title">系统状态</span>
+                <div class="status" id="status"></div>
+            </div>
+        </div>
+        
+        <!-- 搜索和过滤控制区域 -->
+        <div class="controls">
+            <!-- 第一行：搜索输入框和清除按钮 -->
+            <div class="search-control">
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="搜索资源... (支持URL任意字符、通配符*?、模糊匹配)" />
+                </div>
+                <button id="clearSearchBtn" class="btn btn-primary mr20">
+                    <svg class="btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    重置
+                </button>
+                <button id="queryResourcesBtn" class="btn btn-primary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                    刷新资源
+                </button>
+            </div>
+            
+            <!-- 第二行：文件类型选择（第一行5个） -->
+            <div class="file-type-row">
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterJs" checked />
+                    <label for="filterJs">JS文件</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterCss" checked />
+                    <label for="filterCss">CSS文件</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterFont" />
+                    <label for="filterFont">字体文件</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterImage" />
+                    <label for="filterImage">图片文件</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterJson"  />
+                    <label for="filterJson">JSON文件</label>
+                </div>
+            </div>
+            
+            <!-- 第三行：文件类型选择（第二行4个）+ 资源刷新按钮 -->
+            <div class="file-type-row">
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterAudio" />
+                    <label for="filterAudio">音频文件</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterVideo" />
+                    <label for="filterVideo">视频文件</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterApi" />
+                    <label for="filterApi">API接口</label>
+                </div>
+                <div class="file-type-item">
+                    <input type="checkbox" id="filterOther" />
+                    <label for="filterOther">其他资源</label>
+                </div>
+            </div>
+        </div>
+        
+      
+        
+        <!-- 资源统计信息 -->
+        <div class="resource-stats">
+              <!-- 复制文件按钮，单独占一行 -->
+             <div class="copy-file-row">
+                <button id="copyAllBtn" class="btn btn-primary mr20">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    复制所选资源
+                </button>
+                <button id="exportJsonBtn" class="btn btn-primary mr20">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    导出 JSON
+                </button>
+                <button id="exportCsvBtn" class="btn btn-primary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    导出 CSV
+                </button>
+            </div>
+            <div class="stat-item-list">
+                <span class="stat-item">总计: <span id="totalCount">0</span></span>
+                <span class="stat-item">JS: <span id="jsCount">0</span></span>
+                <span class="stat-item">CSS: <span id="cssCount">0</span></span>
+                <span class="stat-item">字体: <span id="fontCount">0</span></span>
+                <span class="stat-item">图片: <span id="imageCount">0</span></span>
+                <span class="stat-item">JSON: <span id="jsonCount">0</span></span>
+                <span class="stat-item">音频: <span id="audioCount">0</span></span>
+                <span class="stat-item">视频: <span id="videoCount">0</span></span>
+                <span class="stat-item">API: <span id="apiCount">0</span></span>
+                <span class="stat-item">其他: <span id="otherCount">0</span></span>
+            </div>
+        </div>
+        
+        <!-- 资源展示区域 - 折叠面板样式-->
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                JavaScript资源
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="jsList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18h6M9 12h6m-6-6h6M3 6h3M3 12h3M3 18h3"/>
+                </svg>
+                CSS资源
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="cssList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 7V4a2 2 0 0 1 2-2h8l6 6v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                字体资源
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="fontList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                图片资源
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="imageList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                JSON文件
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="jsonList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                音频文件
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="audioList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="23 7 16 12 23 17 23 7"/>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+                视频文件
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="videoList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                    <path d="M12 12l3 3L9 18"/>
+                </svg>
+                API接口
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="apiList" class="resource-list"></ul>
+        </div>
+        
+        <div class="resources-section">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                其他资源
+                <button class="collapse-btn" aria-label="折叠/展开">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </h2>
+            <ul id="otherList" class="resource-list"></ul>
+        </div>
+        
+    </div>
+</body>
+</html>
